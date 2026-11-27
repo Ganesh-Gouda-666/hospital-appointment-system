@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+target/
+*.class
+
+# Package files
+*.jar
+*.war
+*.ear
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+.angular/
+
+# Maven local binaries
+apache-maven-3.9.6/
+*.log
