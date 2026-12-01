@@ -80,44 +80,50 @@ CREATE TABLE IF NOT EXISTS appointment (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ==============================================================
--- Sample Baseline Data
+-- Sample Baseline Data (3 Departments, 6 Doctors, 5 Patients, 12 Slots, 5 Appointments)
 -- ==============================================================
 INSERT INTO department (department_id, department_name, department_code, location, active) VALUES
 (1, 'Cardiology', 'CARD-01', 'Building A, 3rd Floor, Wing 1', TRUE),
 (2, 'Neurology', 'NEUR-02', 'Building B, 2nd Floor, Wing 3', TRUE),
-(3, 'Orthopedics', 'ORTH-03', 'Building A, 1st Floor, Wing 2', TRUE),
-(4, 'Pediatrics', 'PED-04', 'Building C, Ground Floor', TRUE),
-(5, 'General Medicine', 'GEN-05', 'Building A, Ground Floor, OPD', TRUE)
+(3, 'Orthopedics', 'ORTH-03', 'Building A, 1st Floor, Wing 2', TRUE)
 ON DUPLICATE KEY UPDATE department_name=VALUES(department_name);
 
 INSERT INTO doctor (doctor_id, doctor_code, full_name, qualification, phone, email, department_id, active) VALUES
 (1, 'DOC-101', 'Dr. Sarah Mitchell', 'MD, FACC (Cardiology)', '+1-555-019-2831', 's.mitchell@hospital.org', 1, TRUE),
-(2, 'DOC-102', 'Dr. Arvind Sharma', 'DM, MD (Neurology)', '+1-555-014-9923', 'a.sharma@hospital.org', 2, TRUE),
-(3, 'DOC-103', 'Dr. Elena Rostova', 'MS (Orthopedics)', '+1-555-018-7712', 'e.rostova@hospital.org', 3, TRUE),
-(4, 'DOC-104', 'Dr. Marcus Vance', 'MD, FAAP (Pediatrics)', '+1-555-012-3481', 'm.vance@hospital.org', 4, TRUE),
-(5, 'DOC-105', 'Dr. Priya Patel', 'MBBS, MD (Internal Medicine)', '+1-555-016-5544', 'p.patel@hospital.org', 5, TRUE)
+(2, 'DOC-102', 'Dr. Lucas Bennett', 'MD, FSCAI (Interventional Cardiology)', '+1-555-019-4411', 'l.bennett@hospital.org', 1, TRUE),
+(3, 'DOC-103', 'Dr. Arvind Sharma', 'DM, MD (Neurology)', '+1-555-014-9923', 'a.sharma@hospital.org', 2, TRUE),
+(4, 'DOC-104', 'Dr. Claire Moreau', 'MD, PhD (Clinical Neurology)', '+1-555-014-7782', 'c.moreau@hospital.org', 2, TRUE),
+(5, 'DOC-105', 'Dr. Elena Rostova', 'MS (Orthopedics)', '+1-555-018-7712', 'e.rostova@hospital.org', 3, TRUE),
+(6, 'DOC-106', 'Dr. Vikram Nair', 'MS, MCh (Joint & Spine Surgery)', '+1-555-018-6609', 'v.nair@hospital.org', 3, TRUE)
 ON DUPLICATE KEY UPDATE full_name=VALUES(full_name);
 
 INSERT INTO patient (patient_id, patient_code, full_name, date_of_birth, gender, phone, email, address, active) VALUES
 (1, 'PAT-1001', 'Arthur Pendelton', '1984-06-15', 'Male', '+1-555-201-8841', 'arthur.p@example.com', '742 Evergreen Terrace, Springfield', TRUE),
 (2, 'PAT-1002', 'Beatrice Campbell', '1992-11-03', 'Female', '+1-555-202-9912', 'beatrice.c@example.com', '124 Conch Street, Pacifica', TRUE),
 (3, 'PAT-1003', 'Carlos Mendoza', '1976-02-28', 'Male', '+1-555-203-7763', 'carlos.m@example.com', '456 Elmwood Ave, Riverdale', TRUE),
-(4, 'PAT-1004', 'Diana Prince', '1989-09-19', 'Female', '+1-555-204-6634', 'diana.p@example.com', '88 Gateway Plaza, Metropolis', TRUE)
+(4, 'PAT-1004', 'Diana Prince', '1989-09-19', 'Female', '+1-555-204-6634', 'diana.p@example.com', '88 Gateway Plaza, Metropolis', TRUE),
+(5, 'PAT-1005', 'Ethan Brooks', '1995-04-22', 'Male', '+1-555-205-5520', 'ethan.b@example.com', '310 Oakridge Blvd, Brookside', TRUE)
 ON DUPLICATE KEY UPDATE full_name=VALUES(full_name);
 
 INSERT INTO availability_slot (slot_id, doctor_id, slot_date, start_time, end_time, slot_status) VALUES
-(1, 1, '2026-11-28', '09:00:00', '09:30:00', 'BOOKED'),
-(2, 1, '2026-11-28', '09:30:00', '10:00:00', 'AVAILABLE'),
-(3, 1, '2026-11-28', '10:00:00', '10:30:00', 'AVAILABLE'),
-(4, 2, '2026-11-28', '10:00:00', '10:30:00', 'BOOKED'),
-(5, 2, '2026-11-28', '10:30:00', '11:00:00', 'AVAILABLE'),
-(6, 3, '2026-11-28', '11:00:00', '11:30:00', 'AVAILABLE'),
-(7, 4, '2026-11-28', '14:00:00', '14:30:00', 'AVAILABLE'),
-(8, 5, '2026-11-28', '09:00:00', '09:30:00', 'AVAILABLE'),
-(9, 1, '2026-11-29', '09:00:00', '09:30:00', 'AVAILABLE')
+(1, 1, '2026-12-01', '09:00:00', '09:30:00', 'BOOKED'),
+(2, 1, '2026-12-01', '09:30:00', '10:00:00', 'AVAILABLE'),
+(3, 2, '2026-12-01', '14:00:00', '14:30:00', 'BOOKED'),
+(4, 2, '2026-12-01', '14:30:00', '15:00:00', 'AVAILABLE'),
+(5, 3, '2026-12-01', '10:00:00', '10:30:00', 'BOOKED'),
+(6, 3, '2026-12-01', '10:30:00', '11:00:00', 'AVAILABLE'),
+(7, 4, '2026-12-01', '11:30:00', '12:00:00', 'AVAILABLE'),
+(8, 4, '2026-12-01', '12:00:00', '12:30:00', 'AVAILABLE'),
+(9, 5, '2026-12-01', '11:00:00', '11:30:00', 'BOOKED'),
+(10, 5, '2026-12-01', '11:30:00', '12:00:00', 'AVAILABLE'),
+(11, 6, '2026-12-01', '15:00:00', '15:30:00', 'BOOKED'),
+(12, 6, '2026-12-01', '15:30:00', '16:00:00', 'AVAILABLE')
 ON DUPLICATE KEY UPDATE slot_status=VALUES(slot_status);
 
 INSERT INTO appointment (appointment_id, appointment_number, patient_id, doctor_id, slot_id, appointment_date, reason_for_visit, status) VALUES
-(1, 'APT-20261128-001', 1, 1, 1, '2026-11-28', 'Routine hypertension follow-up', 'CONFIRMED'),
-(2, 'APT-20261128-002', 2, 2, 4, '2026-11-28', 'Chronic migraine consultation', 'CONFIRMED')
+(1, 'APT-20261201-001', 1, 1, 1, '2026-12-01', 'Routine hypertension follow-up and ECG review', 'CONFIRMED'),
+(2, 'APT-20261201-002', 2, 3, 5, '2026-12-01', 'Chronic migraine management consultation', 'CONFIRMED'),
+(3, 'APT-20261201-003', 3, 5, 9, '2026-12-01', 'Left knee mobility and post-physio checkup', 'CONFIRMED'),
+(4, 'APT-20261201-004', 4, 2, 3, '2026-12-01', 'Annual cardiac stress evaluation', 'CONFIRMED'),
+(5, 'APT-20261201-005', 5, 6, 11, '2026-12-01', 'Lower back posture and orthopedic consultation', 'CONFIRMED')
 ON DUPLICATE KEY UPDATE status=VALUES(status);
