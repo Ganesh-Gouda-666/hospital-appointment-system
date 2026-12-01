@@ -22,3 +22,4 @@ dist/
 # Maven local binaries
 apache-maven-3.9.6/
 *.log
+netlify-site.zip
