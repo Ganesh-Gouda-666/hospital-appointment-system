@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     List<Doctor> findByActiveTrue();
     List<Doctor> findByDepartmentIdAndActiveTrue(Long departmentId);
+    boolean existsByDepartmentId(Long departmentId);
     Optional<Doctor> findByDoctorCode(String doctorCode);
     Optional<Doctor> findByEmail(String email);
     boolean existsByDoctorCodeAndDoctorIdNot(String doctorCode, Long doctorId);

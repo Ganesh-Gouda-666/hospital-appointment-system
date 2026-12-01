@@ -62,9 +62,9 @@ public class DepartmentService {
 
     public void deactivateOrDelete(Long id) {
         Department existing = getById(id);
-        boolean hasDoctors = !doctorRepository.findByDepartmentIdAndActiveTrue(id).isEmpty();
-        if (hasDoctors) {
-            // Soft deactivate
+        boolean hasAnyDoctors = doctorRepository.existsByDepartmentId(id);
+        if (hasAnyDoctors) {
+            // Soft deactivate when active or inactive doctors reference this department
             existing.setActive(false);
             departmentRepository.save(existing);
         } else {

@@ -6,6 +6,7 @@ import com.hospital.admin.exception.BusinessRuleViolationException;
 import com.hospital.admin.exception.ResourceNotFoundException;
 import com.hospital.admin.repository.AppointmentRepository;
 import com.hospital.admin.repository.AvailabilitySlotRepository;
+import com.hospital.admin.repository.DepartmentRepository;
 import com.hospital.admin.repository.DoctorRepository;
 import com.hospital.admin.repository.PatientRepository;
 import org.springframework.stereotype.Service;
@@ -24,15 +25,18 @@ public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final AvailabilitySlotRepository slotRepository;
+    private final DepartmentRepository departmentRepository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                               AvailabilitySlotRepository slotRepository,
+                              DepartmentRepository departmentRepository,
                               DoctorRepository doctorRepository,
                               PatientRepository patientRepository) {
         this.appointmentRepository = appointmentRepository;
         this.slotRepository = slotRepository;
+        this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
     }
@@ -219,7 +223,7 @@ public class AppointmentService {
         stats.put("queryDate", today);
         stats.put("totalDoctors", doctorRepository.count());
         stats.put("totalPatients", patientRepository.count());
-        stats.put("totalDepartments", 5);
+        stats.put("totalDepartments", departmentRepository.count());
         stats.put("totalSlotsToday", totalSlotsToday);
         stats.put("bookedSlotsToday", bookedSlotsToday);
         stats.put("availableSlotsToday", availableSlotsToday);

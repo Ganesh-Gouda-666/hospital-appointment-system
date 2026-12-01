@@ -3,6 +3,7 @@ package com.hospital.admin.config;
 import com.hospital.admin.entity.*;
 import com.hospital.admin.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Configuration
+@ConditionalOnProperty(name = "app.seed-sample-data", havingValue = "true", matchIfMissing = false)
 public class DataLoader {
 
     @Bean

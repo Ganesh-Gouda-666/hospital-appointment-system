@@ -4,6 +4,7 @@ import com.hospital.admin.entity.Doctor;
 import com.hospital.admin.exception.BusinessRuleViolationException;
 import com.hospital.admin.exception.ResourceNotFoundException;
 import com.hospital.admin.repository.AppointmentRepository;
+import com.hospital.admin.repository.AvailabilitySlotRepository;
 import com.hospital.admin.repository.DepartmentRepository;
 import com.hospital.admin.repository.DoctorRepository;
 import org.springframework.stereotype.Service;
@@ -18,13 +19,16 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final DepartmentRepository departmentRepository;
     private final AppointmentRepository appointmentRepository;
+    private final AvailabilitySlotRepository slotRepository;
 
     public DoctorService(DoctorRepository doctorRepository,
                          DepartmentRepository departmentRepository,
-                         AppointmentRepository appointmentRepository) {
+                         AppointmentRepository appointmentRepository,
+                         AvailabilitySlotRepository slotRepository) {
         this.doctorRepository = doctorRepository;
         this.departmentRepository = departmentRepository;
         this.appointmentRepository = appointmentRepository;
+        this.slotRepository = slotRepository;
     }
 
     public List<Doctor> getAll(boolean activeOnly, Long departmentId, String search) {
@@ -82,9 +86,9 @@ public class DoctorService {
 
     public void deactivateOrDelete(Long id) {
         Doctor doctor = getById(id);
-        // Rule: Patient and doctor records with appointment history should be deactivated rather than hard deleted.
-        boolean hasAppointments = appointmentRepository.existsByDoctorId(id);
-        if (hasAppointments) {
+        // Rule: Deactivate rather than hard delete if referenced by appointments or availability slots.
+        boolean hasReferences = appointmentRepository.existsByDoctorId(id) || slotRepository.existsByDoctorId(id);
+        if (hasReferences) {
             doctor.setActive(false);
             doctorRepository.save(doctor);
         } else {
