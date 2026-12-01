@@ -39,7 +39,7 @@ public class Appointment {
     @Column(name = "slot_id", nullable = false)
     private Long slotId;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "slot_id", insertable = false, updatable = false)
     private AvailabilitySlot slot;
 

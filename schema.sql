@@ -67,12 +67,13 @@ CREATE TABLE IF NOT EXISTS appointment (
     appointment_number VARCHAR(40) NOT NULL UNIQUE,
     patient_id BIGINT NOT NULL,
     doctor_id BIGINT NOT NULL,
-    slot_id BIGINT NOT NULL UNIQUE, -- Prevents two active bookings for the same slot
+    slot_id BIGINT NOT NULL,
     appointment_date DATE NOT NULL,
     reason_for_visit VARCHAR(255) NOT NULL,
     status VARCHAR(25) NOT NULL DEFAULT 'CONFIRMED', -- CONFIRMED, RESCHEDULED, CANCELLED, COMPLETED
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_appt_slot (slot_id),
     CONSTRAINT fk_appt_patient FOREIGN KEY (patient_id) REFERENCES patient (patient_id) ON DELETE RESTRICT,
     CONSTRAINT fk_appt_doctor FOREIGN KEY (doctor_id) REFERENCES doctor (doctor_id) ON DELETE RESTRICT,
     CONSTRAINT fk_appt_slot FOREIGN KEY (slot_id) REFERENCES availability_slot (slot_id) ON DELETE RESTRICT
@@ -116,7 +117,7 @@ INSERT INTO availability_slot (slot_id, doctor_id, slot_date, start_time, end_ti
 (9, 1, '2026-11-29', '09:00:00', '09:30:00', 'AVAILABLE')
 ON DUPLICATE KEY UPDATE slot_status=VALUES(slot_status);
 
-INSERT INTO appointment (appointment_id, appointment_number, patient_id, doctor_id, slot_id, appointmentDate, reason_for_visit, status) VALUES
+INSERT INTO appointment (appointment_id, appointment_number, patient_id, doctor_id, slot_id, appointment_date, reason_for_visit, status) VALUES
 (1, 'APT-20261128-001', 1, 1, 1, '2026-11-28', 'Routine hypertension follow-up', 'CONFIRMED'),
 (2, 'APT-20261128-002', 2, 2, 4, '2026-11-28', 'Chronic migraine consultation', 'CONFIRMED')
 ON DUPLICATE KEY UPDATE status=VALUES(status);

@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "Hospital Appointment and Patient Administration System",
+    "description": "Postman collection for testing CRUD operations, double-booking conflict rejection, slot management, rescheduling, and cancellation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Departments",
+      "item": [
+        {
+          "name": "Get All Departments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "Get Department By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/departments/1"
+          }
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Dermatology\",\n  \"departmentCode\": \"DERM-06\",\n  \"location\": \"Building B, 1st Floor\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "Update Department",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Cardiology\",\n  \"departmentCode\": \"CARD-01\",\n  \"location\": \"Building A, 3rd Floor, East Wing\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/departments/1"
+          }
+        },
+        {
+          "name": "Deactivate/Delete Department",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/departments/6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Doctors",
+      "item": [
+        {
+          "name": "Get All Doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Create Doctor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorCode\": \"DOC-106\",\n  \"fullName\": \"Dr. Lucas Bennett\",\n  \"qualification\": \"MD (Cardiology)\",\n  \"phone\": \"+1-555-019-4411\",\n  \"email\": \"l.bennett@hospital.org\",\n  \"departmentId\": 1,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Update Doctor",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorCode\": \"DOC-101\",\n  \"fullName\": \"Dr. Sarah Mitchell\",\n  \"qualification\": \"MD, FACC, FSCAI (Cardiology)\",\n  \"phone\": \"+1-555-019-2831\",\n  \"email\": \"s.mitchell@hospital.org\",\n  \"departmentId\": 1,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors/1"
+          }
+        },
+        {
+          "name": "Deactivate Doctor (History Preserved)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/doctors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Patients",
+      "item": [
+        {
+          "name": "Get All Patients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"PAT-1005\",\n  \"fullName\": \"Elena Vance\",\n  \"dateOfBirth\": \"1991-04-12\",\n  \"gender\": \"Female\",\n  \"phone\": \"+1-555-205-1122\",\n  \"email\": \"elena.v@example.com\",\n  \"address\": \"501 Pine Street, Oakwood\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"PAT-1001\",\n  \"fullName\": \"Arthur Pendelton\",\n  \"dateOfBirth\": \"1984-06-15\",\n  \"gender\": \"Male\",\n  \"phone\": \"+1-555-201-8841\",\n  \"email\": \"arthur.p@example.com\",\n  \"address\": \"744 Evergreen Terrace, Springfield\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/patients/1"
+          }
+        },
+        {
+          "name": "Deactivate Patient",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/patients/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Availability Slots",
+      "item": [
+        {
+          "name": "Get Available Slots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/availability-slots?status=AVAILABLE"
+          }
+        },
+        {
+          "name": "Create Availability Slot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-05\",\n  \"startTime\": \"11:00:00\",\n  \"endTime\": \"11:30:00\",\n  \"slotStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/availability-slots"
+          }
+        },
+        {
+          "name": "Delete Unbooked Slot",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/availability-slots/8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Appointments & Business Rules",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments/dashboard/stats"
+          }
+        },
+        {
+          "name": "Get All Appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Book Appointment (Success)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 3,\n  \"doctorId\": 1,\n  \"slotId\": 2,\n  \"appointmentDate\": \"2026-11-27\",\n  \"reasonForVisit\": \"Annual cardiac checkup\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Attempt Double Booking (Expect 400 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 4,\n  \"doctorId\": 1,\n  \"slotId\": 1,\n  \"appointmentDate\": \"2026-11-27\",\n  \"reasonForVisit\": \"Duplicate slot booking attempt\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Reschedule Appointment (Releases Old Slot)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newSlotId\": 3,\n  \"reason\": \"Patient requested later time\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/1/reschedule"
+          }
+        },
+        {
+          "name": "Cancel Appointment (Releases Slot)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/appointments/1/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}

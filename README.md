@@ -1,94 +1,251 @@
 # Hospital Appointment and Patient Administration System
 
-Comprehensive full-stack healthcare administrative outpatient appointment scheduling system adhering to enterprise architecture requirements.
+> **GitHub Repository Description (Copy for GitHub Repo Settings):**
+> `Outpatient Hospital Appointment & Patient Administration System built with Angular 18, Spring Boot 3, Spring Data JPA, and MySQL — featuring department/doctor directories, patient registration, slot management, double-booking prevention, and atomic rescheduling/cancellation.`
+>
+> **Suggested GitHub Topics:** `angular` `spring-boot` `mysql` `java` `typescript` `healthcare-administration` `rest-api` `hospital-management`
 
 ---
 
-## 1. Technology Stack & Architecture
+## 1. Problem Statement & Scope
 
-- **Backend:** Java 21, Spring Boot 3.3.4 (Spring Data JPA, Hibernate, Jakarta Validation, Spring Web MVC)
-- **Frontend:** Angular 18 (Standalone Components, TypeScript, Reactive/Template forms, Angular Router, HttpClient)
-- **Database:** MySQL InnoDB compatible schema (`schema.sql`), with H2 in MySQL-mode for instant zero-dependency execution and testing
-- **API Style:** RESTful JSON endpoints with standardized error responses (`GlobalExceptionHandler`)
+Clinics often rely on paper registers or disconnected spreadsheets for patient profiles, doctor schedules, and outpatient bookings, which leads to double-bookings and difficulty retrieving appointment history.
 
----
-
-## 2. Implemented Features & Business Rules
-
-1. **Department & Doctor Directory:**
-   - Full CRUD for hospital clinical departments and medical practitioners.
-   - Unique constraints on codes and email addresses.
-   - Deactivation policy: doctors or patients with appointment history are soft-deactivated to preserve historical logs.
-
-2. **Patient Registration & Directory:**
-   - Patient profiling with DOB, gender, phone, email, and address.
-   - Patient search by name, code, or phone number.
-
-3. **Doctor Availability Slot Management:**
-   - Specific consultation slot generation per doctor and date.
-   - Strict validation preventing overlapping or inverted time ranges (end time must be strictly after start time).
-
-4. **Appointment Booking, Rescheduling & Cancellation:**
-   - **Double-booking prevention:** Real-time lock rejecting duplicate bookings on the same doctor/slot.
-   - **Atomic rescheduling:** Automatically releases previous slot back to `AVAILABLE` and marks new slot `BOOKED`.
-   - **Cancellation flow:** Reverts slot status back to `AVAILABLE`.
-
-5. **Clinic Admin Dashboard:**
-   - Live KPI metrics: today's confirmed appointments, slot utilization percentage, available slots, and cancellations.
-   - Interactive date selection and live status updates.
+This application digitizes **outpatient clinic administration** for receptionists and clinic coordinators with strict scheduling conflict checks. In accordance with the project scope, it handles administrative workflows only (departments, doctors, patients, availability slots, and appointments) without clinical records, prescriptions, or billing.
 
 ---
 
-## 3. Database Schema
+## 2. Technology Stack
 
-Schema script available in [schema.sql](file:///e:/Shorts_Automation/hospital-system/schema.sql).
-
-- `department`: `department_id (PK)`, `department_name`, `department_code`, `location`, `active`
-- `doctor`: `doctor_id (PK)`, `doctor_code`, `full_name`, `qualification`, `phone`, `email`, `department_id (FK)`, `active`
-- `patient`: `patient_id (PK)`, `patient_code`, `full_name`, `date_of_birth`, `gender`, `phone`, `email`, `address`, `active`
-- `availability_slot`: `slot_id (PK)`, `doctor_id (FK)`, `slot_date`, `start_time`, `end_time`, `slot_status`
-- `appointment`: `appointment_id (PK)`, `appointment_number`, `patient_id (FK)`, `doctor_id (FK)`, `slot_id (FK)`, `appointment_date`, `reason_for_visit`, `status`
-
----
-
-## 4. REST API Endpoint Catalog
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/departments` | List departments (`?activeOnly=true`) |
-| `POST` | `/api/departments` | Create department |
-| `PUT` | `/api/departments/{id}` | Update department |
-| `DELETE` | `/api/departments/{id}` | Deactivate or delete department |
-| `GET` | `/api/doctors` | List doctors (`?departmentId=&search=`) |
-| `POST` | `/api/doctors` | Register doctor |
-| `PUT` | `/api/doctors/{id}` | Update doctor |
-| `DELETE` | `/api/doctors/{id}` | Deactivate doctor |
-| `GET` | `/api/patients` | List patients (`?search=`) |
-| `POST` | `/api/patients` | Register patient |
-| `PUT` | `/api/patients/{id}` | Update patient |
-| `DELETE` | `/api/patients/{id}` | Deactivate patient |
-| `GET` | `/api/availability-slots` | List slots (`?doctorId=&date=&status=`) |
-| `POST` | `/api/availability-slots` | Create slot |
-| `DELETE` | `/api/availability-slots/{id}` | Delete slot (blocked if booked) |
-| `GET` | `/api/appointments` | List appointments (`?date=&doctorId=`) |
-| `GET` | `/api/appointments/dashboard/stats`| Live dashboard metrics & utilization |
-| `POST` | `/api/appointments` | Book appointment (prevents double-booking) |
-| `POST` | `/api/appointments/{id}/reschedule`| Reschedule appointment & release old slot |
-| `POST` | `/api/appointments/{id}/cancel` | Cancel appointment & release slot |
+| Layer | Technology |
+|---|---|
+| **Frontend** | Angular 18 (Standalone Components, Angular Router, `HttpClient`, Reactive/Template Forms, Custom CSS) |
+| **Backend** | Java 21, Spring Boot 3.3.4 (Spring Web MVC, Spring Data JPA, Hibernate, Jakarta Bean Validation) |
+| **Database** | MySQL 8+ (InnoDB schema in `schema.sql`), plus H2 (MySQL compatibility mode) for zero-setup local & cloud demo |
+| **Deployment** | Netlify (Frontend SPA) & Render via Docker (Spring Boot REST API) |
+| **Testing** | Postman Collection (`postman_collection.json`), Angular DevTools, MySQL Workbench |
 
 ---
 
-## 5. How to Run
+## 3. Core Modules & Business Rules
 
-### Spring Boot Backend (Port 8080)
-```powershell
-cd e:\Shorts_Automation\hospital-system\backend
-..\apache-maven-3.9.6\bin\mvn spring-boot:run
+1. **Clinic Administration Dashboard (`/dashboard`)**
+   - Displays live KPIs fetched from `/api/appointments/dashboard/stats`: confirmed appointments, slot utilization percentage, available slots, and cancelled/released slots.
+   - Date picker for inspecting daily consultations and doctor-wise slot utilization.
+2. **Department & Doctor Directory (`/directory`)**
+   - Full CRUD for clinical departments and doctors with search and department filtering.
+   - Enforces unique department codes, doctor codes, and email addresses.
+   - **Deactivation Rule:** Doctors with existing appointment history are soft-deactivated (`active = false`) instead of hard-deleted to preserve appointment logs.
+3. **Patient Registration & Search (`/patients`)**
+   - Full CRUD for patient demographic records (patient code, full name, DOB, gender, phone, email, address).
+   - Search by name, patient code, or phone number.
+   - **Deactivation Rule:** Patients with appointment history are soft-deactivated rather than hard-deleted.
+4. **Doctor Availability Slot Management (`/slots`)**
+   - Create and filter doctor availability slots by date, doctor, and status (`AVAILABLE`, `BOOKED`, `CANCELLED`).
+   - Validates that `endTime` is strictly after `startTime` and blocks duplicate `(doctor_id, slot_date, start_time)` entries.
+   - Blocks deletion of slots that currently hold active bookings.
+5. **Appointment Booking, Rescheduling & Cancellation (`/appointments`)**
+   - **Double-Booking Prevention:** Rejects any booking attempt on a slot whose status is not `AVAILABLE` or that already has a non-cancelled appointment (`400 Bad Request`).
+   - **Atomic Rescheduling:** Releases the old slot back to `AVAILABLE`, reserves the new slot as `BOOKED`, and updates the appointment status to `RESCHEDULED`.
+   - **Cancellation:** Marks the appointment `CANCELLED` and immediately releases the slot back to `AVAILABLE`.
+
+---
+
+## 4. Database Schema & ER Diagram
+
+Full MySQL InnoDB DDL and baseline sample data are provided in [`schema.sql`](./schema.sql).
+
+### Entity-Relationship Diagram
+
+```mermaid
+erDiagram
+    DEPARTMENT ||--o{ DOCTOR : "has many (1:N)"
+    DOCTOR ||--o{ AVAILABILITY_SLOT : "defines (1:N)"
+    DOCTOR ||--o{ APPOINTMENT : "assigned to (1:N)"
+    PATIENT ||--o{ APPOINTMENT : "books (1:N)"
+    AVAILABILITY_SLOT ||--o{ APPOINTMENT : "reserved by (0..N historical, 1 active)"
+
+    DEPARTMENT {
+        BIGINT department_id PK
+        VARCHAR department_name UK
+        VARCHAR department_code UK
+        VARCHAR location
+        BOOLEAN active
+    }
+
+    DOCTOR {
+        BIGINT doctor_id PK
+        VARCHAR doctor_code UK
+        VARCHAR full_name
+        VARCHAR qualification
+        VARCHAR phone
+        VARCHAR email UK
+        BIGINT department_id FK
+        BOOLEAN active
+    }
+
+    PATIENT {
+        BIGINT patient_id PK
+        VARCHAR patient_code UK
+        VARCHAR full_name
+        DATE date_of_birth
+        VARCHAR gender
+        VARCHAR phone
+        VARCHAR email UK
+        VARCHAR address
+        BOOLEAN active
+    }
+
+    AVAILABILITY_SLOT {
+        BIGINT slot_id PK
+        BIGINT doctor_id FK
+        DATE slot_date
+        TIME start_time
+        TIME end_time
+        VARCHAR slot_status
+    }
+
+    APPOINTMENT {
+        BIGINT appointment_id PK
+        VARCHAR appointment_number UK
+        BIGINT patient_id FK
+        BIGINT doctor_id FK
+        BIGINT slot_id FK
+        DATE appointment_date
+        VARCHAR reason_for_visit
+        VARCHAR status
+    }
 ```
 
-### Angular Frontend (Port 4200)
-```powershell
-cd e:\Shorts_Automation\hospital-system\frontend
-npm run start
+---
+
+## 5. REST API Endpoint Summary
+
+Base URL (local): `http://localhost:8080/api`
+
+| Resource | Method | Endpoint | Description |
+|---|---|---|---|
+| **Departments** | `GET` | `/api/departments` | List all departments (`?activeOnly=true`) |
+| | `GET` | `/api/departments/{id}` | Get department by ID |
+| | `POST` | `/api/departments` | Create a new department |
+| | `PUT` | `/api/departments/{id}` | Update department details |
+| | `DELETE` | `/api/departments/{id}` | Delete or soft-deactivate if doctors exist |
+| **Doctors** | `GET` | `/api/doctors` | List/search doctors (`?activeOnly=&departmentId=&search=`) |
+| | `GET` | `/api/doctors/{id}` | Get doctor by ID |
+| | `POST` | `/api/doctors` | Register a new doctor |
+| | `PUT` | `/api/doctors/{id}` | Update doctor record |
+| | `DELETE` | `/api/doctors/{id}` | Delete or soft-deactivate if appointment history exists |
+| **Patients** | `GET` | `/api/patients` | List/search patients (`?activeOnly=&search=`) |
+| | `GET` | `/api/patients/{id}` | Get patient by ID |
+| | `POST` | `/api/patients` | Register a new patient |
+| | `PUT` | `/api/patients/{id}` | Update patient profile |
+| | `DELETE` | `/api/patients/{id}` | Delete or soft-deactivate if appointment history exists |
+| **Availability Slots** | `GET` | `/api/availability-slots` | List/filter slots (`?doctorId=&date=&status=`) |
+| | `GET` | `/api/availability-slots/{id}` | Get slot by ID |
+| | `POST` | `/api/availability-slots` | Create a new availability slot |
+| | `PUT` | `/api/availability-slots/{id}` | Update slot details |
+| | `DELETE` | `/api/availability-slots/{id}` | Delete slot (blocked if `BOOKED`) |
+| **Appointments** | `GET` | `/api/appointments` | List appointments (`?date=&doctorId=&patientId=`) |
+| | `GET` | `/api/appointments/{id}` | Get appointment details |
+| | `GET` | `/api/appointments/dashboard/stats` | Get daily counts & slot utilization (`?date=YYYY-MM-DD`) |
+| | `POST` | `/api/appointments` | Book an appointment (enforces double-booking check) |
+| | `PUT` | `/api/appointments/{id}` | Update appointment details |
+| | `POST` | `/api/appointments/{id}/reschedule` | Reschedule to `newSlotId` & release previous slot |
+| | `POST` | `/api/appointments/{id}/cancel` | Cancel appointment & release slot back to `AVAILABLE` |
+| | `DELETE` | `/api/appointments/{id}` | Delete appointment & release slot |
+
+Import [`postman_collection.json`](./postman_collection.json) into Postman to test every endpoint, including negative validation and double-booking conflict cases.
+
+---
+
+## 6. Project Structure
+
+```text
+hospital-system/
+├── backend/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/com/hospital/admin/
+│       │   ├── HospitalAdminApplication.java
+│       │   ├── config/ (CorsConfig, DataLoader)
+│       │   ├── controller/ (Department, Doctor, Patient, AvailabilitySlot, Appointment)
+│       │   ├── entity/ (Department, Doctor, Patient, AvailabilitySlot, Appointment)
+│       │   ├── exception/ (GlobalExceptionHandler, BusinessRuleViolationException, ResourceNotFoundException)
+│       │   ├── repository/ (Spring Data JPA Repositories)
+│       │   └── service/ (Business rules & transactional workflows)
+│       └── resources/
+│           ├── application.properties (Default H2 in MySQL mode)
+│           ├── application-mysql.properties (MySQL via env vars)
+│           └── application-prod.properties (Render production profile)
+├── frontend/
+│   ├── angular.json
+│   ├── netlify.toml
+│   ├── package.json
+│   └── src/
+│       ├── environments/ (environment.ts, environment.prod.ts)
+│       └── app/
+│           ├── models/clinic.models.ts
+│           ├── services/clinic-api.service.ts
+│           └── pages/ (dashboard, directory, patients, slots, appointments)
+├── .env.example
+├── .gitignore
+├── postman_collection.json
+├── render.yaml
+├── schema.sql
+└── README.md
 ```
-Access the application at [http://localhost:4200](http://localhost:4200).
+
+---
+
+## 7. Local Setup & Running Instructions
+
+### Prerequisites
+- **Java 21+** and **Maven 3.9+**
+- **Node.js 20+** and **npm**
+- **MySQL 8+** *(optional — defaults to embedded H2 in MySQL compatibility mode if not specified)*
+
+### Option A: Quick Start (Zero-Setup Embedded Database)
+1. **Start the Spring Boot Backend (Port `8080`):**
+   ```bash
+   cd backend
+   mvn spring-boot:run
+   ```
+2. **Start the Angular Frontend (Port `4200`):**
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
+3. Open **http://localhost:4200** in your browser.
+
+### Option B: Running with Local MySQL
+1. Execute [`schema.sql`](./schema.sql) in MySQL Workbench or CLI to create `hospital_admin_db` and baseline data.
+2. Export your database credentials as environment variables (see [`.env.example`](./.env.example); never commit real passwords):
+   ```bash
+   export MYSQL_URL="jdbc:mysql://localhost:3306/hospital_admin_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+   export MYSQL_USERNAME="your_user"
+   export MYSQL_PASSWORD="your_password"
+   ```
+3. Run the backend with the `mysql` profile:
+   ```bash
+   cd backend
+   mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+   ```
+
+---
+
+## 8. Deployment (Render + Netlify)
+
+- **Backend on Render:** Uses [`render.yaml`](./render.yaml) and [`backend/Dockerfile`](./backend/Dockerfile). Connect this GitHub repository to Render as a Docker Web Service (port `8080`).
+- **Frontend on Netlify:** Build using `cd frontend && npm run build -- --configuration production` and publish `frontend/dist/hospital-admin-frontend`. Update `frontend/src/environments/environment.prod.ts` with your Render backend URL before building.
+
+---
+
+## 9. Verification Scenarios (Test Checklist)
+
+- [x] Register a patient and create a doctor availability slot.
+- [x] Book an appointment and verify the slot transitions from `AVAILABLE` to `BOOKED`.
+- [x] Attempt a second booking for the same slot and verify `400 Bad Request` conflict rejection.
+- [x] Reschedule an appointment and confirm the old slot becomes `AVAILABLE` and the new slot becomes `BOOKED`.
+- [x] Cancel an appointment and confirm the appointment status becomes `CANCELLED` and the slot returns to `AVAILABLE`.
