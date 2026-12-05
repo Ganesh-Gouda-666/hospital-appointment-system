@@ -10,12 +10,14 @@ import { CommonModule } from '@angular/common';
     <div class="app-container">
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-icon">
-            <i class="fa-solid fa-hospital"></i>
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/>
+            </svg>
           </div>
           <div>
-            <div class="brand-title">ClinicCare Admin</div>
-            <div class="brand-subtitle">Outpatient Scheduling</div>
+            <div class="brand-title">ClinicCare</div>
+            <div class="brand-subtitle">Outpatient Administration</div>
           </div>
         </div>
 
@@ -51,11 +53,6 @@ import { CommonModule } from '@angular/common';
             </a>
           </li>
         </ul>
-
-        <div style="padding: 16px 20px; border-top: 1px solid #1e293b; font-size: 11.5px; color: #64748b;">
-          <div><i class="fa-solid fa-circle" style="color: #10b981; font-size: 8px;"></i> MySQL Connected</div>
-          <div style="margin-top: 4px;">Spring Boot REST active</div>
-        </div>
       </aside>
 
       <main class="main-content">
